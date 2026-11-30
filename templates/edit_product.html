@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="product-form-page">
+    <h1>Edit Product</h1>
+    <form id="edit-form" class="product-form">
+        <input type="hidden" id="product-id" value="{{ product.id }}">
+        <div class="form-group">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" value="{{ product.name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="price">Price (SGD)</label>
+            <input type="number" id="price" name="price" step="0.01" min="0" value="{{ product.price }}" required>
+        </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select Category</option>
+                <option value="headphones" {% if product.category == 'headphones' %}selected{% endif %}>Headphones</option>
+                <option value="speakers" {% if product.category == 'speakers' %}selected{% endif %}>Speakers</option>
+                <option value="amplifiers" {% if product.category == 'amplifiers' %}selected{% endif %}>Amplifiers</option>
+                <option value="turntables" {% if product.category == 'turntables' %}selected{% endif %}>Turntables</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" name="brand" value="{{ product.brand }}" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" required>{{ product.description }}</textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Product</button>
+            <a href="/product/{{ product.id }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

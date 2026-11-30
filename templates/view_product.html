@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Connoisseur Audio{% endblock %}
+
+{% block content %}
+<section class="product-detail">
+    <div class="product-card">
+        <div class="product-image-placeholder">
+            <span>{{ product.name }}</span>
+        </div>
+        <div class="product-info">
+            <h1 id="product-name-display">{{ product.name }}</h1>
+            <p class="product-brand">{{ product.brand }}</p>
+            <p class="product-category">Category: {{ product.category | capitalize }}</p>
+            <p class="product-price">SGD {{ "%.2f"|format(product.price) }}</p>
+            <p class="product-description">{{ product.description }}</p>
+<div class="product-actions">
+                {% if is_admin() %}
+                <a href="/product/{{ product.id }}/edit" class="btn btn-primary">Edit</a>
+                <button class="btn btn-danger" data-product-id="{{ product.id }}" data-product-name="{{ product.name }}">Delete</button>
+                {% endif %}
+                <a href="/" class="btn btn-secondary">Back to Products</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
