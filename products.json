@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Sennheiser HD 800 S",
+    "price": 3990.0,
+    "description": "The Sennheiser HD 800 S is a reference-class open-back headphone that sets new standards in audio fidelity. With its circular soundfield for a 360-degree soundstage, it delivers an unparalleled listening experience for audiophiles.",
+    "category": "headphones",
+    "brand": "Sennheiser"
+  },
+  {
+    "id": 2,
+    "name": "Bowers & Wilkins 805 D4",
+    "price": 5500.0,
+    "description": "The 805 D4 represents the pinnacle of home loudspeaker engineering. Featuring the revolutionary Diamond driver, these speakers deliver extraordinary clarity and detail across the entire frequency range.",
+    "category": "speakers",
+    "brand": "Bowers & Wilkins"
+  },
+  {
+    "id": 4,
+    "name": "Rega Planar 3",
+    "price": 2800.0,
+    "description": "The Rega Planar 3 is a legendary turntable that combines exceptional engineering with elegant design. Featuring Rega's signature RB330 tonearm and carbon fibre cartridge, it delivers musical performance that belies its price.",
+    "category": "turntables",
+    "brand": "Rega"
+  },
+  {
+    "id": 5,
+    "name": "Pass Labs XA30.8",
+    "price": 2500,
+    "description": "The Pass Labs XA30.8 is a pure Class A stereo power amplifier delivering 30 watts per channel. Its discrete design and premium components ensure the highest level of audio performance and musicality.",
+    "category": "amplifiers",
+    "brand": "Pass Labs"
+  },
+  {
+    "id": 6,
+    "name": "Focal Utopia",
+    "price": 12500.0,
+    "description": "The Focal Utopia is the ultimate open-back headphone, featuring beryllium M-shape drivers for exceptional transient response and ultra-low distortion. A masterpiece of acoustic engineering.",
+    "category": "headphones",
+    "brand": "Focal"
+  },
+  {
+    "id": 7,
+    "name": "KEF LS50 Meta",
+    "price": 3988,
+    "description": "The KEF LS50 Meta features Meta Material technology that absorbs unwanted speaker cabinet noise, delivering exceptionally clear and detailed sound in a compact bookshelf design.",
+    "category": "speakers",
+    "brand": "KEF"
+  },
+  {
+    "id": 8,
+    "name": "Musician's Gear MG-100",
+    "price": 1299.0,
+    "description": "The Musician's Gear MG-100 is a high-performance headphone amplifier designed for critical listening and studio monitoring. Features dual mono amplification and premium components.",
+    "category": "amplifiers",
+    "brand": "Musician's Gear"
+  },
+  {
+    "id": 9,
+    "name": "Technics SL-1210G",
+    "price": 2499.0,
+    "description": "The Technics SL-1210G is a direct-drive turntable that combines classic Technics reliability with audiophile-grade performance. Features a brushless motor and precision engineering.",
+    "category": "turntables",
+    "brand": "Technics"
+  },
+  {
+    "id": 10,
+    "name": "ATMA-SPHERE MA-3 TUBE AMPLIFIER",
+    "price": 860.0,
+    "description": "testing",
+    "category": "amplifiers",
+    "brand": "ATMA SPHERE"
+  }
+]
