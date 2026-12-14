@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<section class="categories-page">
+    <div class="categories-header" style="text-align: center;">
+        <h1>My Wishlist</h1>
+        <p>Products you've saved for later</p>
+    </div>
+
+    <div id="wishlist-grid" class="wishlist-page-grid" style="max-width: 600px; margin: 0 auto; padding: 3rem 1rem;">
+        <div class="wishlist-empty" style="text-align: center; padding: 3rem 1rem;">
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Your wishlist is empty</h2>
+            <p style="opacity: 0.8;">Browse our products and click the heart icon to add items to your wishlist.</p>
+            <a href="/products" class="btn btn-primary" style="margin-top: 1.5rem; display: inline-block;">Browse Products</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

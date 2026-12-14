@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<section class="categories-page">
+    <div class="categories-header">
+        <h1>Product Categories</h1>
+        <p>Browse our collection by category</p>
+        {% if is_admin() %}
+        <button id="add-product-btn" class="btn btn-primary" style="margin-top: 1rem;">Add New Product</button>
+        {% endif %}
+    </div>
+
+    <!-- Advanced Filter Bar -->
+    <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Search products...">
+        
+        <span class="filter-label">Brand:</span>
+        <select id="brand-filter">
+            <option value="">All Brands</option>
+            {% for brand in all_brands %}
+            <option value="{{ brand }}">{{ brand }}</option>
+            {% endfor %}
+        </select>
+        
+        <div class="price-range">
+            <span class="filter-label">Price:</span>
+            <input type="number" id="price-min" placeholder="Min" min="0" step="0.01">
+            <span>&ndash;</span>
+            <input type="number" id="price-max" placeholder="Max" min="0" step="0.01">
+        </div>
+        
+        <button id="clear-filters" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Clear</button>
+    </div>
+
+    {% for cat in category_order %}
+    <div class="category-section" id="{{ cat }}">
+        <div class="category-header">
+            <h2>{{ cat | capitalize }}</h2>
+            <span class="product-count">{{ grouped[cat] | length }} product{{ grouped[cat] | length != 1 and 's' or '' }}</span>
+        </div>
+        
+        {% if grouped[cat] %}
+        <div class="category-grid">
+            {% for product in grouped[cat] %}
+            <div class="product-card" onclick="viewProduct({{ product.id }})" style="position: relative;"
+                 data-name="{{ product.name | lower }}" 
+                 data-brand="{{ product.brand | lower }}" 
+                 data-category="{{ product.category | lower }}" 
+                 data-price="{{ product.price }}">
+                {% if not is_admin() %}
+                <button class="wishlist-btn" 
+                        onclick="event.stopPropagation(); toggleWishlist({{ product.id }}, this)" 
+                        title="Add to wishlist">
+                    &#9825;
+                </button>
+                {% else %}
+                <div style="position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" 
+                            onclick="event.stopPropagation(); editProduct({{ product.id }})">Edit</button>
+                    <button class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" 
+                            data-product-id="{{ product.id }}" 
+                            data-product-name="{{ product.name }}"
+                            onclick="event.stopPropagation();">Delete</button>
+                </div>
+                {% endif %}
+                <div class="product-image-placeholder">
+                    <span>{{ product.category | capitalize }}</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-brand">{{ product.brand }}</span>
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-price">SGD {{ "%.2f" | format(product.price) }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-products">No products in this category yet.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</section>
+
+<!-- Add/Edit Product Modal -->
+<div id="product-modal" class="modal hidden">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <h2 id="modal-title">Add New Product</h2>
+        <form id="product-form">
+            <input type="hidden" id="product-id">
+            <div class="form-group">
+                <label for="product-name">Product Name</label>
+                <input type="text" id="product-name" required>
+            </div>
+            <div class="form-group">
+                <label for="product-price">Price (SGD)</label>
+                <input type="number" id="product-price" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="product-category">Category</label>
+                <select id="product-category" required>
+                    <option value="">Select Category</option>
+                    <option value="amplifiers">Amplifiers</option>
+                    <option value="headphones">Headphones</option>
+                    <option value="speakers">Speakers</option>
+                    <option value="turntables">Turntables</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="product-brand">Brand</label>
+                <input type="text" id="product-brand" required>
+            </div>
+            <div class="form-group">
+                <label for="product-description">Description</label>
+                <textarea id="product-description" rows="4" required></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Product</button>
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

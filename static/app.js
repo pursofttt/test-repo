@@ -5,37 +5,75 @@ document.addEventListener('DOMContentLoaded', function() {
     setupDeleteButton();
     setupEditForm();
     setupContactForm();
+    setupThemeToggle();
+    setupWishlist();
+    updateWishlistCount();
 });
 
+/* Theme Toggle */
+function setupThemeToggle() {
+    const toggle = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    if (!toggle) return;
+
+    const isLight = document.documentElement.classList.contains('light-theme');
+    if (icon) icon.innerHTML = isLight ? '&#9728;' : '&#9790;';
+
+    toggle.addEventListener('click', function() {
+        document.documentElement.classList.toggle('light-theme');
+        const isNowLight = document.documentElement.classList.contains('light-theme');
+        localStorage.setItem('theme', isNowLight ? 'light' : 'dark');
+        if (icon) icon.innerHTML = isNowLight ? '&#9728;' : '&#9790;';
+    });
+}
+
+/* Products */
 function loadProducts() {
+    const grid = document.getElementById('products-grid');
+    if (!grid) return;
+
     fetch('/api/products')
         .then(response => response.json())
         .then(data => {
-            const grid = document.getElementById('products-grid');
-            if (!grid) return;
-            
             if (data.products.length === 0) {
                 grid.innerHTML = '<p class="no-products">No products found. Click "Add New Product" to get started.</p>';
                 return;
             }
-            
-            grid.innerHTML = data.products.map(product => `
-                <div class="product-card" onclick="viewProduct(${product.id})">
-                    <div class="product-image-placeholder">
-                        <span>${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</span>
-                    </div>
-                    <div class="product-info">
-                        <span class="product-brand">${product.brand}</span>
-                        <h3>${product.name}</h3>
-                        <p class="product-price">SGD ${parseFloat(product.price).toFixed(2)}</p>
-                        <p class="product-category">Category: ${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
-                    </div>
-                </div>
-            `).join('');
+            grid.innerHTML = data.products.map(product => renderProductCard(product)).join('');
         })
         .catch(error => console.error('Error loading products:', error));
 }
 
+function renderProductCard(product) {
+    const wishlistBtn = `
+        <button class="wishlist-btn" 
+                onclick="event.stopPropagation(); toggleWishlist(${product.id}, this)" 
+                title="Add to wishlist">
+            &#9825;
+        </button>
+    `;
+
+    return `
+        <div class="product-card" onclick="viewProduct(${product.id})" style="position: relative;"
+             data-name="${product.name.toLowerCase()}" 
+             data-brand="${product.brand.toLowerCase()}" 
+             data-category="${product.category.toLowerCase()}" 
+             data-price="${product.price}">
+            ${wishlistBtn}
+            <div class="product-image-placeholder">
+                <span>${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</span>
+            </div>
+            <div class="product-info">
+                <span class="product-brand">${product.brand}</span>
+                <h3>${product.name}</h3>
+                <p class="product-price">SGD ${parseFloat(product.price).toFixed(2)}</p>
+                <p class="product-category">Category: ${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
+            </div>
+        </div>
+    `;
+}
+
+/* Modal */
 function setupModal() {
     const modal = document.getElementById('product-modal');
     const addBtn = document.getElementById('add-product-btn');
@@ -78,35 +116,85 @@ function setupModal() {
     });
 }
 
+/* Advanced Search */
 function setupSearch() {
     const searchInput = document.getElementById('search-input');
-    const searchBtn = document.getElementById('search-btn');
-    const categoryFilter = document.getElementById('category-filter');
+    const brandFilter = document.getElementById('brand-filter');
+    const priceMin = document.getElementById('price-min');
+    const priceMax = document.getElementById('price-max');
+    const clearBtn = document.getElementById('clear-filters');
     
-    if (searchInput) {
-        searchInput.addEventListener('input', filterProducts);
-    }
-    
-    if (searchBtn) {
-        searchBtn.addEventListener('click', filterProducts);
-    }
-    
-    if (categoryFilter) {
-        categoryFilter.addEventListener('change', filterProducts);
-    }
+    if (searchInput) searchInput.addEventListener('input', filterProducts);
+    if (brandFilter) brandFilter.addEventListener('change', filterProducts);
+    if (priceMin) priceMin.addEventListener('input', filterProducts);
+    if (priceMax) priceMax.addEventListener('input', filterProducts);
+    if (clearBtn) clearBtn.addEventListener('click', clearFilters);
 }
 
+function clearFilters() {
+    const searchInput = document.getElementById('search-input');
+    const brandFilter = document.getElementById('brand-filter');
+    const priceMin = document.getElementById('price-min');
+    const priceMax = document.getElementById('price-max');
+    
+    if (searchInput) searchInput.value = '';
+    if (brandFilter) brandFilter.value = '';
+    if (priceMin) priceMin.value = '';
+    if (priceMax) priceMax.value = '';
+    
+    filterProducts();
+}
+
+function filterProducts() {
+    const searchTerm = (document.getElementById('search-input') || {}).value?.toLowerCase() || '';
+    const brandFilter = (document.getElementById('brand-filter') || {}).value || '';
+    const priceMinVal = parseFloat((document.getElementById('price-min') || {}).value) || 0;
+    const priceMaxVal = parseFloat((document.getElementById('price-max') || {}).value) || Infinity;
+    
+    const cards = document.querySelectorAll('.product-card[data-name]');
+    
+    cards.forEach(card => {
+        const name = card.getAttribute('data-name');
+        const brand = card.getAttribute('data-brand');
+        const category = card.getAttribute('data-category');
+        const price = parseFloat(card.getAttribute('data-price'));
+        
+        const matchesSearch = !searchTerm || name.includes(searchTerm) || brand.includes(searchTerm) || category.includes(searchTerm);
+        const matchesBrand = !brandFilter || brand === brandFilter.toLowerCase();
+        const matchesPrice = price >= priceMinVal && price <= priceMaxVal;
+        
+        card.style.display = (matchesSearch && matchesBrand && matchesPrice) ? '' : 'none';
+    });
+    
+    updateCategoryVisibility();
+}
+
+function updateCategoryVisibility() {
+    const sections = document.querySelectorAll('.category-section');
+    sections.forEach(section => {
+        const visibleCards = section.querySelectorAll('.product-card[data-name]');
+        let hasVisible = false;
+        visibleCards.forEach(card => {
+            if (card.style.display !== 'none') hasVisible = true;
+        });
+        section.style.display = hasVisible ? '' : 'none';
+    });
+}
+
+/* Delete */
 function setupDeleteButton() {
-    const deleteBtn = document.querySelector('[data-product-id]');
-    if (deleteBtn) {
-        deleteBtn.addEventListener('click', function() {
+    const deleteBtns = document.querySelectorAll('[data-product-id].btn-danger');
+    deleteBtns.forEach(deleteBtn => {
+        deleteBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
             const productId = parseInt(this.getAttribute('data-product-id'));
             const productName = this.getAttribute('data-product-name');
             deleteProduct(productId, productName);
         });
-    }
+    });
 }
 
+/* Contact Form */
 function setupContactForm() {
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
@@ -118,6 +206,7 @@ function setupContactForm() {
     }
 }
 
+/* Edit Form */
 function setupEditForm() {
     const editForm = document.getElementById('edit-form');
     if (editForm) {
@@ -136,23 +225,7 @@ function setupEditForm() {
     }
 }
 
-function filterProducts() {
-    const searchTerm = document.getElementById('search-input').value.toLowerCase();
-    const category = document.getElementById('category-filter').value;
-    const cards = document.querySelectorAll('.product-card');
-    
-    cards.forEach(card => {
-        const name = card.querySelector('h3').textContent.toLowerCase();
-        const brand = card.querySelector('.product-brand').textContent.toLowerCase();
-        const cardCategory = card.querySelector('.product-category').textContent.toLowerCase();
-        
-        const matchesSearch = !searchTerm || name.includes(searchTerm) || brand.includes(searchTerm) || cardCategory.includes(searchTerm);
-        const matchesCategory = !category || cardCategory.includes(category.toLowerCase());
-        
-        card.style.display = (matchesSearch && matchesCategory) ? 'block' : 'none';
-    });
-}
-
+/* CRUD */
 function createProduct(productData) {
     const formData = new FormData();
     formData.append('name', productData.name);
@@ -168,8 +241,9 @@ function createProduct(productData) {
     .then(response => {
         if (response.ok) {
             showNotification(`${productData.name} has been added`, 'success');
-            document.getElementById('product-modal').classList.add('hidden');
-            window.location.href = '/';
+            const modal = document.getElementById('product-modal');
+            if (modal) modal.classList.add('hidden');
+            window.location.href = '/products';
         } else {
             alert('Error creating product');
         }
@@ -204,6 +278,11 @@ function updateProduct(productId, productData) {
     .then(response => response.json())
     .then(data => {
         showNotification('Product updated successfully!', 'success');
+        const modal = document.getElementById('product-modal');
+        if (modal) modal.classList.add('hidden');
+        setTimeout(() => {
+            window.location.href = '/products';
+        }, 500);
     })
     .catch(error => {
         console.error('Error:', error);
@@ -211,6 +290,148 @@ function updateProduct(productId, productData) {
     });
 }
 
+function deleteProduct(productId, productName) {
+    if (confirm(`Are you sure you want to delete "${productName}"?`)) {
+        fetch(`/api/products/${productId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            showNotification('Product has been deleted', 'success');
+            setTimeout(() => {
+                window.location.href = '/products';
+            }, 500);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to delete product', 'error');
+        });
+    }
+}
+
+/* Wishlist */
+function getWishlist() {
+    try {
+        return JSON.parse(localStorage.getItem('wishlist')) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveWishlist(wishlist) {
+    localStorage.setItem('wishlist', JSON.stringify(wishlist));
+    updateWishlistCount();
+}
+
+function isInWishlist(productId) {
+    return getWishlist().includes(productId);
+}
+
+function toggleWishlist(productId, btn) {
+    let wishlist = getWishlist();
+    const index = wishlist.indexOf(productId);
+    
+    if (index > -1) {
+        wishlist.splice(index, 1);
+        if (btn) {
+            btn.classList.remove('active');
+            btn.innerHTML = '&#9825;';
+            btn.title = 'Add to wishlist';
+        }
+        showNotification('Removed from wishlist', 'success');
+    } else {
+        wishlist.push(productId);
+        if (btn) {
+            btn.classList.add('active');
+            btn.innerHTML = '&#10084;';
+            btn.title = 'Remove from wishlist';
+        }
+        showNotification('Added to wishlist!', 'success');
+    }
+    
+    saveWishlist(wishlist);
+}
+
+function updateWishlistCount() {
+    const countEl = document.getElementById('wishlist-count');
+    if (countEl) {
+        countEl.textContent = getWishlist().length;
+    }
+}
+
+function setupWishlist() {
+    // Only run on wishlist page
+    const wishlistGrid = document.getElementById('wishlist-grid');
+    if (!wishlistGrid) return;
+    
+    loadWishlistPage();
+}
+
+function loadWishlistPage() {
+    const wishlistGrid = document.getElementById('wishlist-grid');
+    if (!wishlistGrid) return;
+    
+    const wishlist = getWishlist();
+    if (wishlist.length === 0) {
+        wishlistGrid.innerHTML = `
+            <div class="wishlist-empty">
+                <h2>Your wishlist is empty</h2>
+                <p>Browse our products and click the heart icon to add items to your wishlist.</p>
+                <a href="/products" class="btn btn-primary" style="margin-top: 1rem;">Browse Products</a>
+            </div>
+        `;
+        return;
+    }
+    
+    fetch('/api/products')
+        .then(response => response.json())
+        .then(data => {
+            const wishlistProducts = data.products.filter(p => wishlist.includes(p.id));
+            if (wishlistProducts.length === 0) {
+                wishlistGrid.innerHTML = `
+                    <div class="wishlist-empty">
+                        <h2>Your wishlist is empty</h2>
+                        <p>Browse our products and click the heart icon to add items to your wishlist.</p>
+                        <a href="/products" class="btn btn-primary" style="margin-top: 1rem;">Browse Products</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            wishlistGrid.innerHTML = wishlistProducts.map(product => `
+                <div class="product-card" onclick="viewProduct(${product.id})" style="position: relative;">
+                    <button class="wishlist-btn active" 
+                            onclick="event.stopPropagation(); removeFromWishlist(${product.id}, this)" 
+                            title="Remove from wishlist">
+                        &#10084;
+                    </button>
+                    <div class="product-image-placeholder">
+                        <span>${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</span>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-brand">${product.brand}</span>
+                        <h3>${product.name}</h3>
+                        <p class="product-price">SGD ${parseFloat(product.price).toFixed(2)}</p>
+                        <p class="product-category">Category: ${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
+                    </div>
+                </div>
+            `).join('');
+        })
+        .catch(error => console.error('Error loading wishlist:', error));
+}
+
+function removeFromWishlist(productId, btn) {
+    let wishlist = getWishlist();
+    const index = wishlist.indexOf(productId);
+    if (index > -1) {
+        wishlist.splice(index, 1);
+        saveWishlist(wishlist);
+        showNotification('Removed from wishlist', 'success');
+        loadWishlistPage();
+    }
+}
+
+/* Notifications */
 function showNotification(message, type) {
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
@@ -225,25 +446,6 @@ function showNotification(message, type) {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
     }, 2000);
-}
-
-function deleteProduct(productId, productName) {
-    if (confirm(`Are you sure you want to delete "${productName}"?`)) {
-        fetch(`/api/products/${productId}`, {
-            method: 'DELETE'
-        })
-        .then(response => response.json())
-        .then(data => {
-            showNotification('Product has been deleted', 'success');
-            setTimeout(() => {
-                window.location.href = '/';
-            }, 500);
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showNotification('Failed to delete product', 'error');
-        });
-    }
 }
 
 function viewProduct(productId) {

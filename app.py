@@ -50,6 +50,26 @@ def contact():
     return render_template("contact.html")
 
 
+@app.route("/products")
+@app.route("/Products")
+def products_page():
+    products = load_products()
+    category_order = ['amplifiers', 'headphones', 'speakers', 'turntables']
+    grouped = {}
+    for cat in category_order:
+        grouped[cat] = sorted(
+            [p for p in products if p["category"].lower() == cat],
+            key=lambda x: x["name"]
+        )
+    all_brands = sorted(set(p["brand"] for p in products))
+    return render_template("categories.html", grouped=grouped, category_order=category_order, all_brands=all_brands)
+
+
+@app.route("/wishlist")
+def wishlist_page():
+    return render_template("wishlist.html")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -113,7 +133,7 @@ def create_product():
     }
     products.append(product)
     save_products(products)
-    return redirect(url_for("index"))
+    return redirect(url_for("products_page"))
 
 
 @app.route("/product/<int:product_id>")

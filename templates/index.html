@@ -1,71 +1,36 @@
 {% extends "base.html" %}
 
-{% block title %}Products - Connoisseur Audio{% endblock %}
+{% block title %}Home - Connoisseur Audio{% endblock %}
 
 {% block content %}
 <section class="hero">
     <h1>Premium Audio Equipment</h1>
     <p>Discover a range of equpiments bought to you by Team 1.</p>
-    {% if is_admin() %}
-    <button id="add-product-btn" class="btn btn-primary">Add New Product</button>
-    {% endif %}
 </section>
 
-<section class="products-section">
-    <h2>Our Products</h2>
-    <div class="filter-bar">
-        <input type="text" id="search-input" placeholder="Search products...">
-        <select id="category-filter">
-            <option value="">All Categories</option>
-            <option value="amplifiers">Amplifiers</option>
-            <option value="headphones">Headphones</option>
-            <option value="speakers">Speakers</option>
-            <option value="turntables">Turntables</option>
-        </select>
-    </div>
-    <div id="products-grid" class="products-grid">
-        <!-- Products will be loaded here via JavaScript -->
+<section class="categories-home">
+    <h2>Browse by Category</h2>
+    <div class="category-cards">
+        <a href="/products#amplifiers" class="category-card">
+            <div class="category-icon">&#127911;</div>
+            <h3>Amplifiers</h3>
+            <p>High-performance amplifiers for pure, powerful sound</p>
+        </a>
+        <a href="/products#headphones" class="category-card">
+            <div class="category-icon">&#127911;</div>
+            <h3>Headphones</h3>
+            <p>Premium headphones for immersive listening</p>
+        </a>
+        <a href="/products#speakers" class="category-card">
+            <div class="category-icon">&#128266;</div>
+            <h3>Speakers</h3>
+            <p>Exceptional speakers for rich, detailed audio</p>
+        </a>
+        <a href="/products#turntables" class="category-card">
+            <div class="category-icon">&#128191;</div>
+            <h3>Turntables</h3>
+            <p>Classic turntables for vinyl enthusiasts</p>
+        </a>
     </div>
 </section>
-
-<!-- Add/Edit Product Modal -->
-<div id="product-modal" class="modal hidden">
-    <div class="modal-content">
-        <span class="modal-close">&times;</span>
-        <h2 id="modal-title">Add New Product</h2>
-        <form id="product-form">
-            <input type="hidden" id="product-id">
-            <div class="form-group">
-                <label for="product-name">Product Name</label>
-                <input type="text" id="product-name" required>
-            </div>
-            <div class="form-group">
-                <label for="product-price">Price (SGD)</label>
-                <input type="number" id="product-price" step="0.01" min="0" required>
-            </div>
-            <div class="form-group">
-                <label for="product-category">Category</label>
-                <select id="product-category" required>
-                    <option value="">Select Category</option>
-                    <option value="amplifiers">Amplifiers</option>
-                    <option value="headphones">Headphones</option>
-                    <option value="speakers">Speakers</option>
-                    <option value="turntables">Turntables</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="product-brand">Brand</label>
-                <input type="text" id="product-brand" required>
-            </div>
-            <div class="form-group">
-                <label for="product-description">Description</label>
-                <textarea id="product-description" rows="4" required></textarea>
-            </div>
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Save Product</button>
-                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
-            </div>
-        </form>
-    </div>
-</div>
 {% endblock %}

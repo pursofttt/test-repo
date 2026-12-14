@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }} - Connoisseur Audio</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme');
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        })();
+    </script>
 </head>
 <body>
     <header>
@@ -13,10 +21,16 @@
                 <a href="/">Connoisseur Audio</a>
             </div>
             <div class="nav-links">
-                <!-- <a href="/">Products</a> -->
-                <a href="/product">Products</a>
+                <a href="/">Home</a>
+                <a href="/products">Products</a>
                 <a href="/about">About</a>
                 <a href="/contact">Contact</a>
+                {% if not is_admin() %}
+                <a href="/wishlist">Wishlist <span id="wishlist-count" class="wishlist-count">0</span></a>
+                {% endif %}
+                <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+                    <span id="theme-icon">&#9790;</span>
+                </button>
                 {% if is_admin() %}
                 <a href="/logout">Logout ({{ session.username }})</a>
                 {% else %}
