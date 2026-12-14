@@ -50,7 +50,7 @@
   {
     "id": 8,
     "name": "Musician's Gear MG-100",
-    "price": 1299.0,
+    "price": 1300,
     "description": "The Musician's Gear MG-100 is a high-performance headphone amplifier designed for critical listening and studio monitoring. Features dual mono amplification and premium components.",
     "category": "amplifiers",
     "brand": "Musician's Gear"
@@ -66,7 +66,7 @@
   {
     "id": 10,
     "name": "ATMA-SPHERE MA-3 TUBE AMPLIFIER",
-    "price": 860.0,
+    "price": 900,
     "description": "testing",
     "category": "amplifiers",
     "brand": "ATMA SPHERE"
