@@ -52,7 +52,7 @@
     "name": "Musician's Gear MG-100",
     "price": 1300,
     "description": "The Musician's Gear MG-100 is a high-performance headphone amplifier designed for critical listening and studio monitoring. Features dual mono amplification and premium components.",
-    "category": "amplifiers",
+    "category": "headphones",
     "brand": "Musician's Gear"
   },
   {
@@ -62,13 +62,5 @@
     "description": "The Technics SL-1210G is a direct-drive turntable that combines classic Technics reliability with audiophile-grade performance. Features a brushless motor and precision engineering.",
     "category": "turntables",
     "brand": "Technics"
-  },
-  {
-    "id": 10,
-    "name": "ATMA-SPHERE MA-3 TUBE AMPLIFIER",
-    "price": 900,
-    "description": "testing",
-    "category": "amplifiers",
-    "brand": "ATMA SPHERE"
   }
 ]
